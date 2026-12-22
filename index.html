@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurador gnome-minimal</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--fg:#1b1f27;--line:#cfd4dc;--ac:#3c6eb4}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d222b;--fg:#e6e9ef;--line:#363d49;--ac:#72a7e8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0}
+h1,h2{margin:0 0 8px;line-height:1.2}h2{font-size:1.1rem}
+label{display:block;margin-top:12px}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px}
+input:not([type=checkbox]),select,textarea{width:100%}
+textarea{font-family:ui-monospace,monospace;font-size:.85rem;min-height:140px}
+button{cursor:pointer;margin:8px 8px 0 0}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--card)}
+button[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+a{color:var(--ac)}
+#log{white-space:pre-wrap}
+details{margin-top:4px;font-size:.9rem}
+summary{display:inline-block;cursor:pointer;list-style:none;width:22px;height:22px;line-height:20px;text-align:center;border:1px solid var(--ac);border-radius:50%;color:var(--ac);font-weight:700}
+summary::-webkit-details-marker{display:none}
+details p{margin:6px 0;padding:8px 12px;border-left:3px solid var(--ac);background:var(--bg)}
+</style>
+</head>
+<body>
+<main>
+<h1>Configurador gnome-minimal</h1>
+<p>Monte sua imagem Fedora bootc e crie o repositório na sua conta do GitHub.</p>
+<form id="f">
+<section>
+<h2>Base</h2>
+<label>Versão do Fedora <input name="FEDORA_VERSION" type="number" min="44" required></label>
+<label>Repositório extra
+<select name="repo_extra"><option value="">Nenhum</option><option value="RPMFUSION">RPM Fusion</option><option value="NEGATIVO17">Negativo17</option></select></label>
+<label><input name="TERRA" type="checkbox"> Habilitar Terra</label>
+<label>Multimídia do GNOME
+<select name="MULTIMEDIA"><option>auto</option><option>true</option><option>false</option></select></label>
+</section>
+<section>
+<h2>Aplicativos (Flatpak)</h2>
+<div data-for="flatpaks" data-items="org.videolan.VLC org.libreoffice.LibreOffice org.gimp.GIMP com.valvesoftware.Steam org.telegram.desktop com.discordapp.Discord"></div>
+<label>Um ID do Flathub por linha <textarea name="flatpaks"></textarea></label>
+</section>
+<section>
+<h2>Pacotes do sistema</h2>
+<div data-for="pacotes" data-items="fastfetch htop neovim vim"></div>
+<label>Um pacote por linha <textarea name="pacotes"></textarea></label>
+<label>Pacotes do desktop (altere apenas se souber o efeito) <textarea name="pacotes-desktop"></textarea></label>
+<label>Comandos executados como root no build <textarea name="comandos" placeholder="systemctl enable meu-servico.service"></textarea></label>
+</section>
+<section>
+<h2>Criar no GitHub</h2>
+<label>Nome do repositório <input name="nome" value="gnome-minimal" pattern="[a-z0-9._\-]+" required></label>
+<label><input name="iso" type="checkbox" checked> Criar também o repositório da ISO de instalação</label>
+<label>Nome do repositório da ISO <input name="nomeIso" value="gnome-minimal-iso" pattern="[a-z0-9._\-]+" required></label>
+<label>Token de acesso <input name="token" type="password" autocomplete="off"></label>
+<p><a href="https://github.com/settings/tokens/new?scopes=public_repo&description=configurador-gnome-minimal" target="_blank" rel="noopener">Gerar token</a> (classic, escopo <code>public_repo</code>). Ele é enviado somente para api.github.com e não é armazenado.</p>
+<p>Depois de criar o repositório, você precisará habilitar <b>Read and write permissions</b> nas configurações do Actions.</p>
+<button class="p" id="criar" disabled>Criar repositório</button>
+<button type="button" id="baixar" disabled>Baixar imagem.conf</button>
+<p id="log" role="status">Carregando configuração padrão…</p>
+</section>
+</form>
+</main>
+<script>
+const TPL='Ferlinuxdebian/gnome-minimal', PATH='config/imagem.conf';
+const TPL_ISO='Ferlinuxdebian/anaconda-webui-bootc-installer';
+const SECS=['flatpaks','pacotes','pacotes-desktop','comandos'];
+const $=s=>document.querySelector(s), f=$('#f'), el=n=>f.elements[n], log=h=>$('#log').innerHTML=h;
+const lines=t=>t.split('\n').map(s=>s.trim()).filter(Boolean);
+const isItem=l=>l.trim()&&!l.trim().startsWith('#');
+let base='';
+const criados=new Set();
+
+function parse(src){
+  const cfg={}, sec={}; let cur;
+  for(const l of src.split('\n')){
+    const h=l.match(/^\[([\w-]+)\]\s*$/);
+    if(h){cur=h[1];sec[cur]=[];continue}
+    if(!isItem(l))continue;
+    if(cur)sec[cur].push(l.trim());
+    else{const [k,...v]=l.split('=');cfg[k.trim()]=v.join('=').trim()}
+  }
+  return {cfg,sec};
+}
+
+// Preserva os comentários do arquivo original
+function build(src,image){
+  const old=parse(src).sec, extra=el('repo_extra').value;
+  const vals={IMAGE_NAME:image,FEDORA_VERSION:el('FEDORA_VERSION').value,
+    RPMFUSION:extra==='RPMFUSION',NEGATIVO17:extra==='NEGATIVO17',
+    TERRA:el('TERRA').checked,MULTIMEDIA:el('MULTIMEDIA').value};
+  const out=[]; let cur;
+  for(const l of src.split('\n')){
+    const h=l.match(/^\[([\w-]+)\]\s*$/);
+    if(h){
+      cur=h[1];out.push(l);
+      if(SECS.includes(cur)){
+        const want=lines(el(cur).value);
+        out.push(...(cur==='comandos'?want:[...new Set(want)].filter(x=>!old[cur].includes(x))));
+      }
+      continue;
+    }
+    if(cur){
+      if(SECS.includes(cur)&&isItem(l)&&(cur==='comandos'||!lines(el(cur).value).includes(l.trim())))continue;
+      out.push(l);
+    }else{
+      const k=l.split('=')[0];
+      out.push(isItem(l)&&k in vals?`${k}=${vals[k]}`:l);
+    }
+  }
+  return out.join('\n');
+}
+
+function validar(){
+  for(const s of SECS.slice(0,3)){
+    const bad=lines(el(s).value).find(x=>!x.startsWith('#')&&/\s/.test(x));
+    if(bad)throw Error(`Linha com espaço em ${s}: ${bad}`);
+  }
+}
+
+document.querySelectorAll('[data-for]').forEach(d=>{
+  const t=el(d.dataset.for);
+  const sync=()=>[...d.children].forEach(b=>b.setAttribute('aria-pressed',lines(t.value).includes(b.value)));
+  d.dataset.items.split(' ').forEach(id=>{
+    const b=document.createElement('button');
+    b.type='button';b.value=id;b.textContent=id.split('.').pop();b.title=id;
+    b.onclick=()=>{const l=lines(t.value);t.value=(l.includes(id)?l.filter(x=>x!==id):[...l,id]).join('\n');sync()};
+    d.append(b);
+  });
+  t.addEventListener('input',sync); t.sync=sync;
+});
+
+const AJUDA={
+FEDORA_VERSION:'É a versão do Fedora usada como base do seu sistema. Na dúvida, mantenha o número que já veio preenchido.',
+repo_extra:'São "lojas" adicionais de programas, com itens que o Fedora não distribui, como alguns codecs de vídeo e drivers. Apenas habilitar não instala nada. Na dúvida, escolha Nenhum.',
+TERRA:'Outra fonte de programas extras, mantida pela comunidade. Só é necessária se o programa que você quer estiver nela.',
+MULTIMEDIA:'Suporte para tocar áudio e vídeo. "auto" é o recomendado; "true" sempre instala; "false" não instala.',
+flatpaks:'Aplicativos como navegador e editor de vídeo, instalados na primeira vez que o computador liga (precisa de internet). Clique nos botões para adicionar ou remover.',
+pacotes:'Programas e ferramentas que já vêm dentro do sistema. Um nome errado faz a criação da imagem falhar. Não apague os itens que já estavam na lista.',
+'pacotes-desktop':'São as peças da área de trabalho (janelas, menus, arquivos). Se não souber o que é, não altere.',
+comandos:'Instruções avançadas executadas com permissão total durante a criação do sistema. Se não souber usar, deixe vazio.',
+nome:'Nome do projeto que será criado na sua conta do GitHub. Use letras minúsculas, números, ponto, hífen ou sublinhado, sem espaços.',
+iso:'ISO é o arquivo usado para gravar um pendrive e instalar o sistema no computador. Marque se ainda não tiver o sistema instalado.',
+nomeIso:'Nome do segundo projeto, que gera o arquivo de instalação. Precisa ser diferente do nome do primeiro.',
+token:'É uma senha temporária que permite a este site criar os projetos na sua conta. Clique em "Gerar token", confirme no GitHub, copie o código e cole aqui. Não compartilhe com ninguém.'
+};
+for(const [nome,texto] of Object.entries(AJUDA)){
+  const d=document.createElement('details');
+  d.innerHTML='<summary title="Ajuda" aria-label="Ajuda">?</summary><p></p>';
+  d.lastChild.textContent=texto;
+  el(nome).closest('label').after(d);
+}
+
+async function api(url,opt={}){
+  const r=await fetch('https://api.github.com'+url,{...opt,headers:{
+    Accept:'application/vnd.github+json',Authorization:'Bearer '+el('token').value.trim()}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(Error(`GitHub ${r.status}: ${j.errors?.[0]?.message||j.errors?.[0]||j.message||'erro'}`),{status:r.status});
+  return j;
+}
+
+const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+
+// Cria o repositório a partir do template e grava o arquivo de configuração
+async function publicar(tpl,full,path,editar){
+  const [owner,name]=full.split('/');
+  if(!criados.has(full)){
+    log(`Criando ${full}…`);
+    await api(`/repos/${tpl}/generate`,{method:'POST',body:JSON.stringify({owner,name,private:false})});
+    criados.add(full);
+  }
+  log(`Gravando ${path}…`);
+  let file;
+  for(let i=0;!file;i++){
+    try{file=await api(`/repos/${full}/contents/${path}`)}
+    catch(err){if(err.status!==404||i>14)throw err;await new Promise(r=>setTimeout(r,2000))}
+  }
+  await api(`/repos/${full}/contents/${path}`,{method:'PUT',body:JSON.stringify({
+    message:'config: personaliza '+path,sha:file.sha,content:b64(editar(unb64(file.content)))})});
+}
+
+f.onsubmit=async e=>{
+  e.preventDefault();
+  $('#criar').disabled=true;
+  try{
+    validar();
+    if(!el('token').value.trim())throw Error('Informe o token.');
+    const {login}=await api('/user');
+    const name=el('nome').value, full=`${login}/${name}`;
+    const imagem=`ghcr.io/${full.toLowerCase()}:latest`;
+    const fullIso=el('iso').checked?`${login}/${el('nomeIso').value}`:'';
+    if(fullIso===full)throw Error('Use nomes diferentes para a imagem e a ISO.');
+    await publicar(TPL,full,PATH,src=>build(src,full.toLowerCase()));
+    if(fullIso){
+      const conf={IMAGE_NAME:name,FEDORA_VERSION:el('FEDORA_VERSION').value,
+        LINK_DA_IMAGEM_PERSONALIZADA:imagem,ASSINADA_COM_CONSIG:false};
+      await publicar(TPL_ISO,fullIso,'build.conf',src=>
+        src.replace(/^([A-Z_]+)=.*$/gm,(l,k)=>k in conf?`${k}=${conf[k]}`:l));
+    }
+    el('token').value='';
+    const u='https://github.com/'+full;
+    log(`Repositório criado: <a href="${u}" target="_blank">${full}</a>
+
+<b>Falta habilitar a escrita:</b>
+1. Abra <a href="${u}/settings/actions" target="_blank">Settings → Actions → General</a>
+2. Em "Workflow permissions", marque <b>Read and write permissions</b> e clique em Save
+3. Em <a href="${u}/actions" target="_blank">Actions</a>, abra "Build e Push da Imagem Bootc" e clique em Run workflow
+
+Após o build: <code>sudo bootc switch ${imagem}</code>`+(fullIso?`
+
+<b>ISO:</b> <a href="https://github.com/${fullIso}/actions" target="_blank">${fullIso} → Actions</a>
+Baixe o arquivo em Artifacts, na execução "Gerar ISO de instalação" (disponível por 90 dias).
+Antes de instalar, conclua o build da imagem e deixe o pacote público (Packages → Package settings → Change visibility).`:''));
+  }catch(err){
+    log('');$('#log').textContent=err.message;
+  }
+  $('#criar').disabled=false;
+};
+
+$('#baixar').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([build(base,'usuario/'+el('nome').value)]));
+  a.download='imagem.conf';a.click();
+};
+
+(async()=>{
+  try{
+    const r=await fetch(`https://raw.githubusercontent.com/${TPL}/main/${PATH}`);
+    if(!r.ok)throw Error();
+    base=await r.text();
+    const {cfg,sec}=parse(base);
+    el('FEDORA_VERSION').value=cfg.FEDORA_VERSION;
+    el('MULTIMEDIA').value=cfg.MULTIMEDIA;
+    el('TERRA').checked=cfg.TERRA==='true';
+    el('repo_extra').value=cfg.RPMFUSION==='true'?'RPMFUSION':cfg.NEGATIVO17==='true'?'NEGATIVO17':'';
+    SECS.forEach(s=>{const t=el(s);t.value=(sec[s]||[]).join('\n');t.sync?.()});
+    $('#criar').disabled=$('#baixar').disabled=false;
+    log('');
+  }catch{log('Não foi possível carregar o imagem.conf do template. Recarregue a página.')}
+})();
+</script>
+</body>
+</html>
