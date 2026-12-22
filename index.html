@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Configurador gnome-minimal</title>
+<title>Configurador de imagem Fedora bootc — GNOME e KDE Plasma</title>
 <style>
 :root{
   color-scheme:light dark;
@@ -56,12 +56,27 @@ input:disabled,select:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
 .hint.warn{border-left-color:var(--warn);background:var(--warn-bg)}
 .hint code{background:var(--card)}
 
+.manual{margin-top:18px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.manual summary{padding:10px 12px;font-weight:600;cursor:pointer}
+.manual[open] summary{border-bottom:1px solid var(--line)}
+.manual-body{padding:12px}
+.manual-body .hint{margin:0 0 12px}
+
 .check{display:flex;align-items:flex-start;gap:10px;margin:18px 0 0;font-weight:600;cursor:pointer}
 .check input{flex:0 0 auto;width:20px;height:20px;margin:2px 0 0;accent-color:var(--ac)}
 
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
-.chips button{margin:0;padding:6px 12px;border-radius:999px;font-size:.9rem}
-.chips button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+
+
+.search-panel{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.search-panel input,.search-panel button{background:var(--card)}
+.search-row{display:flex;flex-wrap:wrap;gap:8px}
+.search-row input{flex:1 1 220px;width:auto;min-width:0}
+.search-row button{flex:0 0 auto;border-color:var(--ac);color:var(--ac);font-weight:600}
+.search-status{margin:10px 0 0;padding:8px 10px;border-radius:8px;font-size:.9rem;overflow-wrap:anywhere}
+.search-status:empty{display:none}
+.search-status.info{background:var(--ac-soft)}
+.search-status.ok{background:var(--ok-bg);color:var(--ok)}
+.search-status.err{background:var(--err-bg);color:var(--err)}
 
 button{cursor:pointer;transition:filter .15s ease,background-color .15s ease}
 button:disabled{opacity:.55;cursor:not-allowed}
@@ -69,6 +84,17 @@ button:not(:disabled):hover{filter:brightness(1.04)}
 button.p{background:var(--ac);border-color:var(--ac);color:var(--on-ac);font-weight:600}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .actions button{margin:0}
+
+.modal{width:min(92vw,480px);max-width:100%;margin:auto;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);box-shadow:0 20px 60px rgb(0 0 0 / .3)}
+.modal::backdrop{background:rgb(10 15 25 / .55)}
+.modal-box{padding:22px}
+.modal h2{margin:0;font-size:1.25rem}
+.modal p{margin:10px 0 0}
+.modal-details{padding:10px 12px;border-radius:8px;background:var(--bg);font-size:.92rem;color:var(--muted);overflow-wrap:anywhere}
+.modal-details[hidden]{display:none}
+.modal-pergunta{font-weight:600}
+.modal-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.modal-actions button{margin:0;flex:1 1 130px}
 
 .log{margin-top:18px;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:.95rem}
 .log:empty{display:none}
@@ -89,15 +115,15 @@ button.p{background:var(--ac);border-color:var(--ac);color:var(--on-ac);font-wei
 <body>
 <main>
 <header class="hero">
-<p class="eyebrow">Fedora bootc · GNOME</p>
-<h1>Configurador gnome-minimal</h1>
-<p class="lead">Monte sua imagem Fedora bootc e crie o repositório na sua conta do GitHub.</p>
+<p class="eyebrow">Fedora bootc · GNOME · KDE Plasma</p>
+<h1>Configurador de imagem Fedora bootc</h1>
+<p class="lead">Monte uma imagem Fedora bootc com GNOME ou KDE Plasma mínimo e crie o repositório na sua conta do GitHub.</p>
 </header>
 
 <section class="guide" aria-labelledby="como-funciona">
 <h2 id="como-funciona">Como funciona</h2>
 <ol class="steps">
-<li><b>Personalize</b> os campos abaixo. As opções recomendadas já vêm preenchidas.</li>
+<li><b>Personalize</b> os campos abaixo. Escolha entre GNOME ou KDE Plasma e busque pacotes e aplicativos online.</li>
 <li><b>Crie os repositórios</b> no GitHub com seu token. O site grava a configuração escolhida para você.</li>
 <li><b>Ative as permissões e rode o build</b> no GitHub Actions seguindo as instruções que aparecem ao final.</li>
 <li><b>Use a imagem ou baixe a ISO</b> depois que o build for concluído.</li>
@@ -113,7 +139,16 @@ button.p{background:var(--ac);border-color:var(--ac);color:var(--on-ac);font-wei
 <div class="field">
 <label for="FEDORA_VERSION">Versão do Fedora</label>
 <input id="FEDORA_VERSION" name="FEDORA_VERSION" type="number" min="44" required aria-describedby="h-fedora">
-<p class="hint" id="h-fedora">É a versão do Fedora usada como base do seu sistema. Na dúvida, mantenha o número que já veio preenchido.</p>
+<p class="hint" id="h-fedora">É a versão do Fedora usada como base do seu sistema. Na dúvida, mantenha o número que já veio preenchido. A busca de pacotes verifica o repositório oficial desta versão.</p>
+</div>
+
+<div class="field">
+<label for="ambiente">Ambiente gráfico</label>
+<select id="ambiente" name="ambiente" aria-describedby="h-ambiente" disabled>
+<option value="gnome">GNOME (mínimo, padrão)</option>
+<option value="kde">KDE Plasma (mínimo)</option>
+</select>
+<p class="hint" id="h-ambiente">Escolha a área de trabalho da imagem. <b>KDE Plasma</b> substitui os pacotes do GNOME em <code>[pacotes-desktop]</code> por um conjunto mínimo do Plasma, sem os aplicativos extras do KDE, e remove o gerenciador de extensões do GNOME da lista de Flatpaks. O Plymouth e os sons do sistema continuam iguais.</p>
 </div>
 
 <div class="field">
@@ -122,17 +157,13 @@ button.p{background:var(--ac);border-color:var(--ac);color:var(--on-ac);font-wei
 <option value="">Nenhum</option>
 <option value="RPMFUSION">RPM Fusion</option>
 <option value="NEGATIVO17">Negativo17</option>
+<option value="TERRA">Terra</option>
 </select>
-<p class="hint" id="h-repo-extra">São "lojas" adicionais de programas, com itens que o Fedora não distribui, como alguns codecs de vídeo e drivers. Apenas habilitar não instala nada. Na dúvida, escolha <b>Nenhum</b>.</p>
+<p class="hint" id="h-repo-extra">São "lojas" adicionais de programas, com itens que o Fedora não distribui, como alguns codecs de vídeo e drivers. <b>Terra</b> é outra fonte de programas extras mantida pela comunidade. Apenas habilitar não instala nada. Na dúvida, escolha <b>Nenhum</b>.</p>
 </div>
 
 <div class="field">
-<label class="check" for="TERRA"><input id="TERRA" name="TERRA" type="checkbox" aria-describedby="h-terra"><span>Habilitar Terra</span></label>
-<p class="hint" id="h-terra">Outra fonte de programas extras, mantida pela comunidade. Só é necessária se o programa que você quer estiver nela.</p>
-</div>
-
-<div class="field">
-<label for="MULTIMEDIA">Multimídia do GNOME</label>
+<label for="MULTIMEDIA">Multimídia (áudio e vídeo)</label>
 <select id="MULTIMEDIA" name="MULTIMEDIA" aria-describedby="h-multimedia">
 <option>auto</option>
 <option>true</option>
@@ -146,12 +177,20 @@ button.p{background:var(--ac);border-color:var(--ac);color:var(--on-ac);font-wei
 <div class="section-head"><span class="step" aria-hidden="true">2</span><h2 id="aplicativos">Aplicativos (Flatpak)</h2></div>
 <p class="section-desc">Escolha os aplicativos que serão instalados na primeira vez que o computador ligar (precisa de internet).</p>
 
-<div class="chips" data-for="flatpaks" data-items="org.videolan.VLC org.libreoffice.LibreOffice org.gimp.GIMP com.valvesoftware.Steam org.telegram.desktop com.discordapp.Discord" role="group" aria-label="Aplicativos sugeridos"></div>
+<div class="search-panel">
+<label for="busca-flatpak">Buscar aplicativo no Flathub</label>
+<div class="search-row">
+<input id="busca-flatpak" type="search" placeholder="Ex.: firefox, gimp ou org.mozilla.firefox" autocomplete="off" spellcheck="false" aria-describedby="h-busca-flatpak">
+<button type="button" id="btn-busca-flatpak">Buscar e adicionar</button>
+</div>
+<p class="hint" id="h-busca-flatpak">Digite o nome ou o ID do aplicativo. O site consulta o Flathub online e só adiciona à lista se o aplicativo existir.</p>
+<p id="status-flatpak" class="search-status" role="status" aria-live="polite"></p>
+</div>
 
 <div class="field">
 <label for="flatpaks">Um ID do Flathub por linha</label>
 <textarea id="flatpaks" name="flatpaks" aria-describedby="h-flatpaks"></textarea>
-<p class="hint" id="h-flatpaks">Clique nos botões acima para adicionar ou remover aplicativos, ou digite os IDs manualmente (um por linha, sem espaços). Exemplo: <code>org.videolan.VLC</code>.</p>
+<p class="hint" id="h-flatpaks">Use a busca para adicionar aplicativos, ou digite os IDs manualmente (um por linha, sem espaços). Exemplo: <code>org.videolan.VLC</code>.</p>
 </div>
 </section>
 
@@ -159,19 +198,33 @@ button.p{background:var(--ac);border-color:var(--ac);color:var(--on-ac);font-wei
 <div class="section-head"><span class="step" aria-hidden="true">3</span><h2 id="titulo-pacotes">Pacotes do sistema</h2></div>
 <p class="section-desc">Programas e ajustes que já ficam dentro da imagem.</p>
 
-<div class="chips" data-for="pacotes" data-items="fastfetch htop neovim vim" role="group" aria-label="Pacotes sugeridos"></div>
+<div class="search-panel">
+<label for="busca-pacote">Buscar pacote no Fedora</label>
+<div class="search-row">
+<input id="busca-pacote" type="search" placeholder="Nome exato: htop, neovim, gimp" autocomplete="off" spellcheck="false" aria-describedby="h-busca-pacote">
+<button type="button" id="btn-busca-pacote">Buscar e adicionar</button>
+</div>
+<p class="hint" id="h-busca-pacote">Digite o nome exato do pacote. O site consulta o repositório oficial do Fedora da versão selecionada e adiciona à lista somente se o pacote existir. Pacotes de repositórios extras (RPM Fusion, Terra, Negativo17) podem ser adicionados manualmente.</p>
+<p id="status-pacote" class="search-status" role="status" aria-live="polite"></p>
+</div>
 
-<div class="field">
+<details class="manual">
+<summary>Editar lista de pacotes manualmente (apenas se souber o que está fazendo)</summary>
+<div class="manual-body">
+<p class="hint warn" id="h-pacotes">A lista de pacotes pode ser alterada manualmente se você souber o que está fazendo. Use a busca para adicionar pacotes, ou digite os nomes (um por linha, sem espaços). Um nome errado faz a criação da imagem falhar.</p>
 <label for="pacotes">Um pacote por linha</label>
 <textarea id="pacotes" name="pacotes" aria-describedby="h-pacotes"></textarea>
-<p class="hint" id="h-pacotes">Programas e ferramentas que já vêm dentro do sistema. Clique nos botões para adicionar ou remover, ou digite os nomes (um por linha, sem espaços). Um nome errado faz a criação da imagem falhar, então não apague os itens que já estavam na lista.</p>
 </div>
+</details>
 
-<div class="field">
+<details class="manual">
+<summary>Editar pacotes do desktop manualmente (avançado)</summary>
+<div class="manual-body">
+<p class="hint warn" id="h-pacotes-desktop">São as peças da área de trabalho (janelas, menus, arquivos). A opção <b>Ambiente gráfico</b> na seção Base preenche esta lista automaticamente com GNOME ou KDE Plasma mínimo. Só altere manualmente se souber o que está fazendo.</p>
 <label for="pacotes-desktop">Pacotes do desktop (altere apenas se souber o efeito)</label>
 <textarea id="pacotes-desktop" name="pacotes-desktop" aria-describedby="h-pacotes-desktop"></textarea>
-<p class="hint warn" id="h-pacotes-desktop">São as peças da área de trabalho (janelas, menus, arquivos). Se não souber o que é, não altere.</p>
 </div>
+</details>
 
 <div class="field">
 <label for="comandos">Comandos executados como root no build</label>
@@ -216,12 +269,58 @@ button.p{background:var(--ac);border-color:var(--ac);color:var(--on-ac);font-wei
 <div id="log" class="log" role="status" aria-live="polite">Carregando configuração padrão…</div>
 </section>
 </form>
+
+<dialog id="modal-add" class="modal" aria-labelledby="modal-titulo" aria-describedby="modal-desc">
+<div class="modal-box">
+<h2 id="modal-titulo"></h2>
+<p id="modal-desc"></p>
+<p id="modal-detalhes" class="modal-details"></p>
+<p id="modal-pergunta" class="modal-pergunta"></p>
+<div class="modal-actions">
+<button type="button" id="modal-sim" class="p">Sim, adicionar</button>
+<button type="button" id="modal-nao">Não</button>
+</div>
+</div>
+</dialog>
 </main>
 <script>
 const TPL='Ferlinuxdebian/gnome-minimal', PATH='config/imagem.conf';
 const TPL_ISO='Ferlinuxdebian/anaconda-webui-bootc-installer';
 const SECS=['flatpaks','pacotes','pacotes-desktop','comandos'];
 const NOMES={flatpaks:'Aplicativos (Flatpak)',pacotes:'Pacotes do sistema','pacotes-desktop':'Pacotes do desktop'};
+const KDE_DESKTOP=[
+'plasma-desktop',
+'plasma-workspace',
+'plasma-login-manager',
+'kcm-plasmalogin',
+'plasma-setup',
+'plasma-workspace-wallpapers',
+'plasma-nm',
+'plasma-pa',
+'plasma-systemmonitor',
+'kscreen',
+'polkit-kde',
+'xdg-desktop-portal-kde',
+'kde-gtk-config',
+'kdegraphics-thumbnailers',
+'ffmpegthumbs',
+'breeze-icon-theme',
+'breeze-gtk',
+'dolphin',
+'konsole',
+'kio-admin',
+'libcanberra-backend-pulse',
+'libcanberra-backend-gstreamer',
+'libcanberra-backend-alsa',
+'plymouth',
+'plymouth-core-libs',
+'plymouth-graphics-libs',
+'plymouth-plugin-label',
+'plymouth-plugin-two-step',
+'plymouth-scripts',
+'plymouth-system-theme',
+'plymouth-theme-spinner'
+];
 const $=s=>document.querySelector(s), f=$('#f'), el=n=>f.elements[n];
 const logEl=$('#log');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -248,7 +347,7 @@ function build(src,image){
   const old=parse(src).sec, extra=el('repo_extra').value;
   const vals={IMAGE_NAME:image,FEDORA_VERSION:el('FEDORA_VERSION').value,
     RPMFUSION:extra==='RPMFUSION',NEGATIVO17:extra==='NEGATIVO17',
-    TERRA:el('TERRA').checked,MULTIMEDIA:el('MULTIMEDIA').value};
+    TERRA:extra==='TERRA',MULTIMEDIA:el('MULTIMEDIA').value};
   const out=[]; let cur;
   for(const l of src.split('\n')){
     const h=l.match(/^\[([\w-]+)\]\s*$/);
@@ -278,17 +377,241 @@ function validar(){
   }
 }
 
-document.querySelectorAll('[data-for]').forEach(d=>{
-  const t=el(d.dataset.for);
-  const sync=()=>[...d.children].forEach(b=>b.setAttribute('aria-pressed',lines(t.value).includes(b.value)));
-  d.dataset.items.split(' ').forEach(id=>{
-    const b=document.createElement('button');
-    b.type='button';b.value=id;b.textContent=id.split('.').pop();b.title=id;
-    b.onclick=()=>{const l=lines(t.value);t.value=(l.includes(id)?l.filter(x=>x!==id):[...l,id]).join('\n');sync()};
-    d.append(b);
-  });
-  t.addEventListener('input',sync); t.sync=sync;
+// Alterna entre o conjunto de pacotes do GNOME e do KDE Plasma mínimo.
+const envSelect=el('ambiente');
+const envState={gnome:null,kde:null};
+let currentEnv='gnome';
+function switchEnv(next){
+  if(!base||next===currentEnv)return;
+  envState[currentEnv]={desktop:el('pacotes-desktop').value,flatpaks:el('flatpaks').value};
+  if(!envState[next]){
+    if(next==='kde'){
+      const flatpaks=lines(el('flatpaks').value).filter(id=>id!=='com.mattjakeman.ExtensionManager');
+      envState.kde={desktop:KDE_DESKTOP.join('\n'),flatpaks:flatpaks.join('\n')};
+    }else{
+      const {sec}=parse(base);
+      envState.gnome={desktop:(sec['pacotes-desktop']||[]).join('\n'),flatpaks:(sec.flatpaks||[]).join('\n')};
+    }
+  }
+  el('pacotes-desktop').value=envState[next].desktop;
+  el('flatpaks').value=envState[next].flatpaks;
+  el('pacotes-desktop').sync?.();
+  el('flatpaks').sync?.();
+  currentEnv=next;
+}
+envSelect.addEventListener('change',()=>{
+  if(!base){envSelect.value=currentEnv;return}
+  switchEnv(envSelect.value);
 });
+
+const setStatus=(node,msg,type='info')=>{node.textContent=msg;node.className='search-status'+(msg?' '+type:'')};
+
+// Janela de confirmação ao encontrar um pacote ou aplicativo.
+const modalAdd=$('#modal-add'), modalTitulo=$('#modal-titulo'), modalDesc=$('#modal-desc'),
+  modalDetalhes=$('#modal-detalhes'), modalPergunta=$('#modal-pergunta');
+let modalResolve=null;
+function fecharModal(resposta){
+  const r=modalResolve;
+  modalResolve=null;
+  if(modalAdd.open)modalAdd.close();
+  if(r)r(resposta);
+}
+function confirmarAdicao({titulo,descricao,detalhes,pergunta}){
+  if(modalResolve)fecharModal(false);
+  modalTitulo.textContent=titulo;
+  modalDesc.textContent=descricao;
+  modalDetalhes.textContent=detalhes||'';
+  modalDetalhes.hidden=!detalhes;
+  modalPergunta.textContent=pergunta;
+  return new Promise(resolve=>{
+    modalResolve=resolve;
+    modalAdd.showModal();
+  });
+}
+$('#modal-sim').addEventListener('click',()=>fecharModal(true));
+$('#modal-nao').addEventListener('click',()=>fecharModal(false));
+modalAdd.addEventListener('cancel',e=>{e.preventDefault();fecharModal(false)});
+modalAdd.addEventListener('close',()=>{if(modalResolve)fecharModal(false)});
+
+// Busca de pacotes do Fedora: confere o nome exato na API pública do mdapi.
+const currentVersion=()=>String(el('FEDORA_VERSION').value||'45').trim();
+const buscaPacote=$('#busca-pacote'), statusPacote=$('#status-pacote');
+let pkgBusy=false;
+async function buscarPacote(){
+  const name=buscaPacote.value.trim();
+  const v=currentVersion();
+  if(!name){setStatus(statusPacote,'Digite o nome exato de um pacote para buscar.','info');buscaPacote.focus();return}
+  if(!/^[A-Za-z0-9][A-Za-z0-9+._-]*$/.test(name)){
+    setStatus(statusPacote,'Nome de pacote inválido: use um nome por linha, sem espaços nem "=".','err');
+    return;
+  }
+  if(lines(el('pacotes').value).includes(name)){
+    setStatus(statusPacote,`“${name}” já está na lista de pacotes do sistema.`,'info');
+    return;
+  }
+  if(pkgBusy)return;
+  pkgBusy=true;
+  setStatus(statusPacote,`Verificando “${name}” no repositório oficial do Fedora ${v}…`,'info');
+  try{
+    const r=await fetch(`https://mdapi.fedoraproject.org/f${encodeURIComponent(v)}/pkg/${encodeURIComponent(name)}`);
+    if(r.ok){
+      const info=await r.json();
+      if(lines(el('pacotes').value).includes(name)){
+        setStatus(statusPacote,`“${name}” já está na lista de pacotes do sistema.`,'info');
+        return;
+      }
+      const versao=info.version?`Versão ${info.version}${info.release?'-'+info.release:''}`:'';
+      const detalhes=[versao,info.summary].filter(Boolean).join(' — ');
+      setStatus(statusPacote,`✓ “${name}” encontrado no Fedora ${v}. Aguardando sua confirmação para adicionar.`,'ok');
+      const adicionar=await confirmarAdicao({
+        titulo:'Pacote encontrado',
+        descricao:`O pacote “${name}” existe no repositório oficial do Fedora ${v}.`,
+        detalhes,
+        pergunta:`Deseja adicionar “${name}” à lista de pacotes do sistema?`
+      });
+      if(!adicionar){
+        setStatus(statusPacote,`Pacote “${name}” encontrado no Fedora ${v}, mas não foi adicionado à lista.`,'info');
+        return;
+      }
+      if(lines(el('pacotes').value).includes(name)){
+        setStatus(statusPacote,`“${name}” já está na lista de pacotes do sistema.`,'info');
+        return;
+      }
+      el('pacotes').value=[...lines(el('pacotes').value),name].join('\n');
+      el('pacotes').sync?.();
+      const versaoTxt=info.version?` — versão ${info.version}${info.release?'-'+info.release:''}`:'';
+      const resumo=info.summary?` — ${info.summary}`:'';
+      setStatus(statusPacote,`✓ “${name}” existe no Fedora ${v} e foi adicionado à lista${versaoTxt}${resumo}.`,'ok');
+      return;
+    }
+    if(r.status===400||r.status===404){
+      setStatus(statusPacote,`✗ “${name}” não foi encontrado no repositório oficial do Fedora ${v}. Confira a grafia, a versão selecionada ou se ele está em um repositório extra.`,'err');
+      return;
+    }
+    throw Error('HTTP '+r.status);
+  }catch(err){
+    setStatus(statusPacote,`Não foi possível consultar o repositório do Fedora agora (${err.message||err}). Verifique sua conexão e tente novamente.`,'err');
+  }finally{pkgBusy=false}
+}
+buscaPacote.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();buscarPacote()}});
+$('#btn-busca-pacote').addEventListener('click',buscarPacote);
+el('FEDORA_VERSION').addEventListener('input',()=>{
+  if(buscaPacote.value.trim())setStatus(statusPacote,'Versão do Fedora alterada. Faça a busca novamente para verificar no repositório da nova versão.','info');
+});
+
+// Busca de aplicativos no Flathub: usa a lista pública de IDs e confere cada app no appstream.
+const APPSTREAM_URL='https://flathub.org/api/v2/appstream';
+const buscaFlatpak=$('#busca-flatpak'), statusFlatpak=$('#status-flatpak');
+let flatpakIds=null, flatpakLoading=null, flatpakBusy=false;
+function loadFlatpakIds(){
+  if(flatpakIds)return Promise.resolve(flatpakIds);
+  if(!flatpakLoading){
+    flatpakLoading=fetch(APPSTREAM_URL).then(r=>{
+      if(!r.ok)throw Error('HTTP '+r.status);
+      return r.json();
+    }).then(list=>{
+      if(!Array.isArray(list))throw Error('Resposta inválida');
+      flatpakIds=list.filter(id=>typeof id==='string');
+      flatpakLoading=null;
+      return flatpakIds;
+    }).catch(err=>{flatpakLoading=null;throw err});
+  }
+  return flatpakLoading;
+}
+function rankFlatpaks(ids,query){
+  const raw=query.trim().toLowerCase();
+  const compact=raw.replace(/\s+/g,'');
+  if(!compact)return [];
+  const exact=[],prefix=[],contains=[];
+  for(const id of ids){
+    const lower=id.toLowerCase();
+    const last=lower.split('.').pop();
+    if(lower===raw||last===raw)exact.push(id);
+    else if(lower.startsWith(raw)||last.startsWith(raw)||lower.split(/[._-]/).some(p=>p.startsWith(compact)))prefix.push(id);
+    else if(lower.includes(compact)||lower.replace(/[._-]/g,'').includes(compact))contains.push(id);
+  }
+  return [...exact,...prefix,...contains];
+}
+async function adicionarFlatpak(rawId){
+  const id=rawId.trim();
+  if(!/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(id)){
+    setStatus(statusFlatpak,'ID de Flatpak inválido. Use letras, números, ponto, hífen ou sublinhado (ex.: org.mozilla.firefox).','err');
+    return;
+  }
+  if(lines(el('flatpaks').value).includes(id)){
+    setStatus(statusFlatpak,`“${id}” já está na lista de aplicativos.`,'info');
+    return;
+  }
+  setStatus(statusFlatpak,`Verificando “${id}” no Flathub…`,'info');
+  try{
+    const r=await fetch(`${APPSTREAM_URL}/${encodeURIComponent(id)}`);
+    if(r.status===404){
+      setStatus(statusFlatpak,`✗ “${id}” não foi encontrado no Flathub. Confira o nome ou o ID do aplicativo.`,'err');
+      return;
+    }
+    if(!r.ok)throw Error('HTTP '+r.status);
+    const app=await r.json();
+    const realId=app.id||id;
+    if(lines(el('flatpaks').value).includes(realId)){
+      setStatus(statusFlatpak,`“${realId}” já está na lista de aplicativos.`,'info');
+      return;
+    }
+    const nome=app.name?`${app.name} (${realId})`:realId;
+    setStatus(statusFlatpak,`✓ ${nome} encontrado no Flathub. Aguardando sua confirmação para adicionar.`,'ok');
+    const adicionar=await confirmarAdicao({
+      titulo:'Aplicativo encontrado',
+      descricao:`O aplicativo ${nome} existe no Flathub.`,
+      detalhes:app.summary||'',
+      pergunta:`Deseja adicionar ${realId} à lista de aplicativos?`
+    });
+    if(!adicionar){
+      setStatus(statusFlatpak,`Aplicativo ${nome} encontrado no Flathub, mas não foi adicionado à lista.`,'info');
+      return;
+    }
+    if(lines(el('flatpaks').value).includes(realId)){
+      setStatus(statusFlatpak,`“${realId}” já está na lista de aplicativos.`,'info');
+      return;
+    }
+    el('flatpaks').value=[...lines(el('flatpaks').value),realId].join('\n');
+    el('flatpaks').sync?.();
+    const resumo=app.summary?` — ${app.summary}`:'';
+    setStatus(statusFlatpak,`✓ ${nome} existe no Flathub e foi adicionado à lista${resumo}.`,'ok');
+  }catch(err){
+    setStatus(statusFlatpak,`Não foi possível consultar o Flathub agora (${err.message||err}). Verifique sua conexão e tente novamente.`,'err');
+  }
+}
+async function buscarFlatpak(){
+  const q=buscaFlatpak.value.trim();
+  if(!q){setStatus(statusFlatpak,'Digite o nome ou o ID de um aplicativo para buscar.','info');buscaFlatpak.focus();return}
+  if(flatpakBusy)return;
+  flatpakBusy=true;
+  try{
+    setStatus(statusFlatpak,`Buscando “${q}” no Flathub…`,'info');
+    const ids=await loadFlatpakIds();
+    const lower=q.toLowerCase();
+    const exact=ids.filter(id=>{const l=id.toLowerCase();return l===lower||l.split('.').pop()===lower});
+    if(exact.length===1){await adicionarFlatpak(exact[0]);return}
+    if(exact.length>1){
+      setStatus(statusFlatpak,`Vários aplicativos correspondem a “${q}”: ${exact.slice(0,5).join(', ')}${exact.length>5?'…':''}. Digite o ID completo para adicionar.`,'info');
+      return;
+    }
+    const matches=rankFlatpaks(ids,q);
+    if(matches.length===1){await adicionarFlatpak(matches[0]);return}
+    if(matches.length>1){
+      setStatus(statusFlatpak,`Vários aplicativos encontrados para “${q}”: ${matches.slice(0,5).join(', ')}${matches.length>5?'…':''}. Digite o ID completo para adicionar.`,'info');
+      return;
+    }
+    if(/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(q)){
+      setStatus(statusFlatpak,`✗ “${q}” não foi encontrado no Flathub. Confira o ID do aplicativo.`,'err');
+      return;
+    }
+    setStatus(statusFlatpak,`✗ Nenhum aplicativo encontrado no Flathub para “${q}”. Tente outro nome ou digite o ID completo.`,'err');
+  }catch(err){
+    setStatus(statusFlatpak,`Não foi possível consultar o Flathub agora (${err.message||err}). Verifique sua conexão e tente novamente.`,'err');
+  }finally{flatpakBusy=false}
+}
+buscaFlatpak.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();buscarFlatpak()}});
+$('#btn-busca-flatpak').addEventListener('click',buscarFlatpak);
 
 const syncIso=()=>{el('nomeIso').disabled=!el('iso').checked};
 el('iso').addEventListener('change',syncIso);
@@ -404,9 +727,12 @@ $('#baixar').onclick=()=>{
     const {cfg,sec}=parse(base);
     el('FEDORA_VERSION').value=cfg.FEDORA_VERSION;
     el('MULTIMEDIA').value=cfg.MULTIMEDIA;
-    el('TERRA').checked=cfg.TERRA==='true';
-    el('repo_extra').value=cfg.RPMFUSION==='true'?'RPMFUSION':cfg.NEGATIVO17==='true'?'NEGATIVO17':'';
+    el('repo_extra').value=cfg.RPMFUSION==='true'?'RPMFUSION':cfg.NEGATIVO17==='true'?'NEGATIVO17':cfg.TERRA==='true'?'TERRA':'';
     SECS.forEach(s=>{const t=el(s);t.value=(sec[s]||[]).join('\n');t.sync?.()});
+    envState.gnome={desktop:el('pacotes-desktop').value,flatpaks:el('flatpaks').value};
+    currentEnv='gnome';
+    envSelect.value='gnome';
+    envSelect.disabled=false;
     $('#criar').disabled=$('#baixar').disabled=false;
     log('');
   }catch{log('<p><b>Não foi possível carregar o imagem.conf do template.</b> Recarregue a página para tentar novamente.</p>','error')}
