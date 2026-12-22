@@ -5,65 +5,215 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Configurador gnome-minimal</title>
 <style>
-:root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--fg:#1b1f27;--line:#cfd4dc;--ac:#3c6eb4}
-@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d222b;--fg:#e6e9ef;--line:#363d49;--ac:#72a7e8}}
+:root{
+  color-scheme:light dark;
+  --bg:#f4f6fa;--card:#fff;--fg:#1b1f27;--muted:#4d5767;--line:#d3dae6;
+  --ac:#2f5f9f;--on-ac:#fff;--ac-soft:#eaf1fb;--code:#f0f3f8;
+  --warn:#8a5200;--warn-bg:#fff6e5;--ok:#17643f;--ok-bg:#e9f7ef;
+  --err:#a52a2a;--err-bg:#fdeeee;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#10141b;--card:#181e27;--fg:#e8ecf3;--muted:#acb6c6;--line:#313b4a;
+    --ac:#86b6f4;--on-ac:#0e1726;--ac-soft:#1a2a40;--code:#101620;
+    --warn:#f0c36a;--warn-bg:#332a16;--ok:#8de0b2;--ok-bg:#183025;
+    --err:#ff9b9b;--err-bg:#3a1f22;
+  }
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:24px 16px}
-section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0}
-h1,h2{margin:0 0 8px;line-height:1.2}h2{font-size:1.1rem}
-label{display:block;margin-top:12px}
-input,select,textarea,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1,h2,h3,h4{line-height:1.25}
+a{color:var(--ac);text-underline-offset:2px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;background:var(--code);padding:2px 5px;border-radius:4px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+
+.hero{padding:4px}
+.eyebrow{margin:0 0 6px;text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;font-weight:700;color:var(--ac)}
+h1{margin:0 0 8px;font-size:clamp(1.8rem,5vw,2.4rem)}
+.lead{margin:0;font-size:1.08rem;color:var(--muted);max-width:62ch}
+
+.guide{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:14px;padding:20px;margin:24px 0}
+.guide h2{font-size:1.05rem;margin:0 0 10px}
+.steps{margin:0;padding-left:1.35rem}
+.steps li{margin:6px 0}
+.note{margin:14px 0 0;padding:10px 12px;border-radius:8px;background:var(--ac-soft);font-size:.94rem}
+
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 1px 2px rgb(0 0 0 / .04)}
+.section-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.section-head h2{margin:0;font-size:1.25rem}
+.step{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--on-ac);font-weight:700;font-size:.9rem}
+.section-desc{margin:0 0 8px;color:var(--muted);font-size:.96rem}
+.field{margin-top:18px}
+label{display:block;margin:0 0 6px;font-weight:600}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
 input:not([type=checkbox]),select,textarea{width:100%}
-textarea{font-family:ui-monospace,monospace;font-size:.85rem;min-height:140px}
-button{cursor:pointer;margin:8px 8px 0 0}
-button.p{background:var(--ac);border-color:var(--ac);color:var(--card)}
-button[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
-a{color:var(--ac)}
-#log{white-space:pre-wrap}
-details{margin-top:4px;font-size:.9rem}
-summary{display:inline-block;cursor:pointer;list-style:none;width:22px;height:22px;line-height:20px;text-align:center;border:1px solid var(--ac);border-radius:50%;color:var(--ac);font-weight:700}
-summary::-webkit-details-marker{display:none}
-details p{margin:6px 0;padding:8px 12px;border-left:3px solid var(--ac);background:var(--bg)}
+input:not([type=checkbox]):focus,select:focus,textarea:focus{border-color:var(--ac);outline:2px solid var(--ac);outline-offset:1px}
+textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem;line-height:1.5;min-height:130px;resize:vertical}
+input:disabled,select:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
+
+.hint{margin:8px 0 0;padding:9px 12px;border-left:3px solid var(--ac);border-radius:0 8px 8px 0;background:var(--ac-soft);color:var(--fg);font-size:.92rem;line-height:1.55}
+.hint.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+.hint code{background:var(--card)}
+
+.check{display:flex;align-items:flex-start;gap:10px;margin:18px 0 0;font-weight:600;cursor:pointer}
+.check input{flex:0 0 auto;width:20px;height:20px;margin:2px 0 0;accent-color:var(--ac)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.chips button{margin:0;padding:6px 12px;border-radius:999px;font-size:.9rem}
+.chips button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+
+button{cursor:pointer;transition:filter .15s ease,background-color .15s ease}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:not(:disabled):hover{filter:brightness(1.04)}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--on-ac);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.actions button{margin:0}
+
+.log{margin-top:18px;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:.95rem}
+.log:empty{display:none}
+.log>p:first-child{margin-top:0}
+.log h3{margin:0 0 6px;font-size:1.12rem}
+.log h4{margin:0 0 4px;font-size:.98rem}
+.log ol{margin:12px 0 0;padding-left:1.35rem}
+.log li{margin:12px 0}
+.log li p{margin:4px 0}
+.log.success{border-color:var(--ok);background:var(--ok-bg)}
+.log.success h3{color:var(--ok)}
+.log.error{border-color:var(--err);background:var(--err-bg);color:var(--err)}
+.code-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.code-row code{flex:1 1 280px;padding:8px 10px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
+.log .copy{padding:6px 10px;font-size:.88rem}
 </style>
 </head>
 <body>
 <main>
+<header class="hero">
+<p class="eyebrow">Fedora bootc · GNOME</p>
 <h1>Configurador gnome-minimal</h1>
-<p>Monte sua imagem Fedora bootc e crie o repositório na sua conta do GitHub.</p>
+<p class="lead">Monte sua imagem Fedora bootc e crie o repositório na sua conta do GitHub.</p>
+</header>
+
+<section class="guide" aria-labelledby="como-funciona">
+<h2 id="como-funciona">Como funciona</h2>
+<ol class="steps">
+<li><b>Personalize</b> os campos abaixo. As opções recomendadas já vêm preenchidas.</li>
+<li><b>Crie os repositórios</b> no GitHub com seu token. O site grava a configuração escolhida para você.</li>
+<li><b>Ative as permissões e rode o build</b> no GitHub Actions seguindo as instruções que aparecem ao final.</li>
+<li><b>Use a imagem ou baixe a ISO</b> depois que o build for concluído.</li>
+</ol>
+<p class="note"><b>Primeira vez?</b> Se estiver em dúvida em algum campo, mantenha o valor padrão. Cada opção tem uma explicação logo abaixo, sempre visível.</p>
+</section>
+
 <form id="f">
-<section>
-<h2>Base</h2>
-<label>Versão do Fedora <input name="FEDORA_VERSION" type="number" min="44" required></label>
-<label>Repositório extra
-<select name="repo_extra"><option value="">Nenhum</option><option value="RPMFUSION">RPM Fusion</option><option value="NEGATIVO17">Negativo17</option></select></label>
-<label><input name="TERRA" type="checkbox"> Habilitar Terra</label>
-<label>Multimídia do GNOME
-<select name="MULTIMEDIA"><option>auto</option><option>true</option><option>false</option></select></label>
+<section aria-labelledby="base">
+<div class="section-head"><span class="step" aria-hidden="true">1</span><h2 id="base">Base do sistema</h2></div>
+<p class="section-desc">Define a versão do Fedora usada como base e quais fontes extras de programas ficam habilitadas.</p>
+
+<div class="field">
+<label for="FEDORA_VERSION">Versão do Fedora</label>
+<input id="FEDORA_VERSION" name="FEDORA_VERSION" type="number" min="44" required aria-describedby="h-fedora">
+<p class="hint" id="h-fedora">É a versão do Fedora usada como base do seu sistema. Na dúvida, mantenha o número que já veio preenchido.</p>
+</div>
+
+<div class="field">
+<label for="repo_extra">Repositório extra</label>
+<select id="repo_extra" name="repo_extra" aria-describedby="h-repo-extra">
+<option value="">Nenhum</option>
+<option value="RPMFUSION">RPM Fusion</option>
+<option value="NEGATIVO17">Negativo17</option>
+</select>
+<p class="hint" id="h-repo-extra">São "lojas" adicionais de programas, com itens que o Fedora não distribui, como alguns codecs de vídeo e drivers. Apenas habilitar não instala nada. Na dúvida, escolha <b>Nenhum</b>.</p>
+</div>
+
+<div class="field">
+<label class="check" for="TERRA"><input id="TERRA" name="TERRA" type="checkbox" aria-describedby="h-terra"><span>Habilitar Terra</span></label>
+<p class="hint" id="h-terra">Outra fonte de programas extras, mantida pela comunidade. Só é necessária se o programa que você quer estiver nela.</p>
+</div>
+
+<div class="field">
+<label for="MULTIMEDIA">Multimídia do GNOME</label>
+<select id="MULTIMEDIA" name="MULTIMEDIA" aria-describedby="h-multimedia">
+<option>auto</option>
+<option>true</option>
+<option>false</option>
+</select>
+<p class="hint" id="h-multimedia">Suporte para tocar áudio e vídeo. <b>auto</b> é o recomendado; <b>true</b> sempre instala; <b>false</b> não instala.</p>
+</div>
 </section>
-<section>
-<h2>Aplicativos (Flatpak)</h2>
-<div data-for="flatpaks" data-items="org.videolan.VLC org.libreoffice.LibreOffice org.gimp.GIMP com.valvesoftware.Steam org.telegram.desktop com.discordapp.Discord"></div>
-<label>Um ID do Flathub por linha <textarea name="flatpaks"></textarea></label>
+
+<section aria-labelledby="aplicativos">
+<div class="section-head"><span class="step" aria-hidden="true">2</span><h2 id="aplicativos">Aplicativos (Flatpak)</h2></div>
+<p class="section-desc">Escolha os aplicativos que serão instalados na primeira vez que o computador ligar (precisa de internet).</p>
+
+<div class="chips" data-for="flatpaks" data-items="org.videolan.VLC org.libreoffice.LibreOffice org.gimp.GIMP com.valvesoftware.Steam org.telegram.desktop com.discordapp.Discord" role="group" aria-label="Aplicativos sugeridos"></div>
+
+<div class="field">
+<label for="flatpaks">Um ID do Flathub por linha</label>
+<textarea id="flatpaks" name="flatpaks" aria-describedby="h-flatpaks"></textarea>
+<p class="hint" id="h-flatpaks">Clique nos botões acima para adicionar ou remover aplicativos, ou digite os IDs manualmente (um por linha, sem espaços). Exemplo: <code>org.videolan.VLC</code>.</p>
+</div>
 </section>
-<section>
-<h2>Pacotes do sistema</h2>
-<div data-for="pacotes" data-items="fastfetch htop neovim vim"></div>
-<label>Um pacote por linha <textarea name="pacotes"></textarea></label>
-<label>Pacotes do desktop (altere apenas se souber o efeito) <textarea name="pacotes-desktop"></textarea></label>
-<label>Comandos executados como root no build <textarea name="comandos" placeholder="systemctl enable meu-servico.service"></textarea></label>
+
+<section aria-labelledby="titulo-pacotes">
+<div class="section-head"><span class="step" aria-hidden="true">3</span><h2 id="titulo-pacotes">Pacotes do sistema</h2></div>
+<p class="section-desc">Programas e ajustes que já ficam dentro da imagem.</p>
+
+<div class="chips" data-for="pacotes" data-items="fastfetch htop neovim vim" role="group" aria-label="Pacotes sugeridos"></div>
+
+<div class="field">
+<label for="pacotes">Um pacote por linha</label>
+<textarea id="pacotes" name="pacotes" aria-describedby="h-pacotes"></textarea>
+<p class="hint" id="h-pacotes">Programas e ferramentas que já vêm dentro do sistema. Clique nos botões para adicionar ou remover, ou digite os nomes (um por linha, sem espaços). Um nome errado faz a criação da imagem falhar, então não apague os itens que já estavam na lista.</p>
+</div>
+
+<div class="field">
+<label for="pacotes-desktop">Pacotes do desktop (altere apenas se souber o efeito)</label>
+<textarea id="pacotes-desktop" name="pacotes-desktop" aria-describedby="h-pacotes-desktop"></textarea>
+<p class="hint warn" id="h-pacotes-desktop">São as peças da área de trabalho (janelas, menus, arquivos). Se não souber o que é, não altere.</p>
+</div>
+
+<div class="field">
+<label for="comandos">Comandos executados como root no build</label>
+<textarea id="comandos" name="comandos" placeholder="systemctl enable meu-servico.service" aria-describedby="h-comandos"></textarea>
+<p class="hint warn" id="h-comandos">Instruções avançadas executadas com permissão total durante a criação do sistema. Se não souber usar, deixe vazio.</p>
+</div>
 </section>
-<section>
-<h2>Criar no GitHub</h2>
-<label>Nome do repositório <input name="nome" value="gnome-minimal" pattern="[a-z0-9._\-]+" required></label>
-<label><input name="iso" type="checkbox" checked> Criar também o repositório da ISO de instalação</label>
-<label>Nome do repositório da ISO <input name="nomeIso" value="gnome-minimal-iso" pattern="[a-z0-9._\-]+" required></label>
-<label>Token de acesso <input name="token" type="password" autocomplete="off"></label>
-<p><a href="https://github.com/settings/tokens/new?scopes=public_repo&description=configurador-gnome-minimal" target="_blank" rel="noopener">Gerar token</a> (classic, escopo <code>public_repo</code>). Ele é enviado somente para api.github.com e não é armazenado.</p>
-<p>Depois de criar o repositório, você precisará habilitar <b>Read and write permissions</b> nas configurações do Actions.</p>
+
+<section aria-labelledby="github">
+<div class="section-head"><span class="step" aria-hidden="true">4</span><h2 id="github">Criar no GitHub</h2></div>
+<p class="section-desc">Escolha os nomes dos repositórios e informe um token temporário para que o site possa criá-los na sua conta.</p>
+
+<div class="field">
+<label for="nome">Nome do repositório</label>
+<input id="nome" name="nome" value="gnome-minimal" pattern="[a-z0-9._\-]+" required aria-describedby="h-nome">
+<p class="hint" id="h-nome">Nome do projeto que será criado na sua conta do GitHub. Use letras minúsculas, números, ponto, hífen ou sublinhado, sem espaços.</p>
+</div>
+
+<div class="field">
+<label class="check" for="iso"><input id="iso" name="iso" type="checkbox" checked aria-describedby="h-iso"><span>Criar também o repositório da ISO de instalação</span></label>
+<p class="hint" id="h-iso">ISO é o arquivo usado para gravar um pendrive e instalar o sistema no computador. Marque se ainda não tiver o sistema instalado.</p>
+</div>
+
+<div class="field">
+<label for="nomeIso">Nome do repositório da ISO</label>
+<input id="nomeIso" name="nomeIso" value="gnome-minimal-iso" pattern="[a-z0-9._\-]+" required aria-describedby="h-nome-iso">
+<p class="hint" id="h-nome-iso">Nome do segundo projeto, que gera o arquivo de instalação. Precisa ser diferente do nome do primeiro.</p>
+</div>
+
+<div class="field">
+<label for="token">Token de acesso do GitHub</label>
+<input id="token" name="token" type="password" autocomplete="off" aria-describedby="h-token">
+<p class="hint" id="h-token">É uma senha temporária que permite a este site criar os projetos na sua conta. Clique em <a href="https://github.com/settings/tokens/new?scopes=public_repo&description=configurador-gnome-minimal" target="_blank" rel="noopener">Gerar token</a> (classic, escopo <code>public_repo</code>), confirme no GitHub, copie o código e cole aqui. Ele é enviado somente para <code>api.github.com</code> e não é armazenado; não compartilhe com ninguém.</p>
+</div>
+
+<p class="hint" id="h-criar">Ao clicar em <b>Criar repositório</b>, o site copia o modelo e grava o arquivo <code>config/imagem.conf</code> com as suas escolhas. Depois será preciso habilitar <b>Read and write permissions</b> nas configurações do Actions do repositório criado. Prefere revisar antes? Use <b>Baixar imagem.conf</b>.</p>
+
+<div class="actions">
 <button class="p" id="criar" disabled>Criar repositório</button>
 <button type="button" id="baixar" disabled>Baixar imagem.conf</button>
-<p id="log" role="status">Carregando configuração padrão…</p>
+</div>
+<div id="log" class="log" role="status" aria-live="polite">Carregando configuração padrão…</div>
 </section>
 </form>
 </main>
@@ -71,7 +221,11 @@ details p{margin:6px 0;padding:8px 12px;border-left:3px solid var(--ac);backgrou
 const TPL='Ferlinuxdebian/gnome-minimal', PATH='config/imagem.conf';
 const TPL_ISO='Ferlinuxdebian/anaconda-webui-bootc-installer';
 const SECS=['flatpaks','pacotes','pacotes-desktop','comandos'];
-const $=s=>document.querySelector(s), f=$('#f'), el=n=>f.elements[n], log=h=>$('#log').innerHTML=h;
+const NOMES={flatpaks:'Aplicativos (Flatpak)',pacotes:'Pacotes do sistema','pacotes-desktop':'Pacotes do desktop'};
+const $=s=>document.querySelector(s), f=$('#f'), el=n=>f.elements[n];
+const logEl=$('#log');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const log=(html,tipo='')=>{logEl.innerHTML=html;logEl.className='log'+(tipo?' '+tipo:'')};
 const lines=t=>t.split('\n').map(s=>s.trim()).filter(Boolean);
 const isItem=l=>l.trim()&&!l.trim().startsWith('#');
 let base='';
@@ -120,7 +274,7 @@ function build(src,image){
 function validar(){
   for(const s of SECS.slice(0,3)){
     const bad=lines(el(s).value).find(x=>!x.startsWith('#')&&/\s/.test(x));
-    if(bad)throw Error(`Linha com espaço em ${s}: ${bad}`);
+    if(bad)throw Error(`Em “${NOMES[s]}”, a linha “${bad}” contém espaços. Use um nome por linha, sem espaços.`);
   }
 }
 
@@ -136,26 +290,23 @@ document.querySelectorAll('[data-for]').forEach(d=>{
   t.addEventListener('input',sync); t.sync=sync;
 });
 
-const AJUDA={
-FEDORA_VERSION:'É a versão do Fedora usada como base do seu sistema. Na dúvida, mantenha o número que já veio preenchido.',
-repo_extra:'São "lojas" adicionais de programas, com itens que o Fedora não distribui, como alguns codecs de vídeo e drivers. Apenas habilitar não instala nada. Na dúvida, escolha Nenhum.',
-TERRA:'Outra fonte de programas extras, mantida pela comunidade. Só é necessária se o programa que você quer estiver nela.',
-MULTIMEDIA:'Suporte para tocar áudio e vídeo. "auto" é o recomendado; "true" sempre instala; "false" não instala.',
-flatpaks:'Aplicativos como navegador e editor de vídeo, instalados na primeira vez que o computador liga (precisa de internet). Clique nos botões para adicionar ou remover.',
-pacotes:'Programas e ferramentas que já vêm dentro do sistema. Um nome errado faz a criação da imagem falhar. Não apague os itens que já estavam na lista.',
-'pacotes-desktop':'São as peças da área de trabalho (janelas, menus, arquivos). Se não souber o que é, não altere.',
-comandos:'Instruções avançadas executadas com permissão total durante a criação do sistema. Se não souber usar, deixe vazio.',
-nome:'Nome do projeto que será criado na sua conta do GitHub. Use letras minúsculas, números, ponto, hífen ou sublinhado, sem espaços.',
-iso:'ISO é o arquivo usado para gravar um pendrive e instalar o sistema no computador. Marque se ainda não tiver o sistema instalado.',
-nomeIso:'Nome do segundo projeto, que gera o arquivo de instalação. Precisa ser diferente do nome do primeiro.',
-token:'É uma senha temporária que permite a este site criar os projetos na sua conta. Clique em "Gerar token", confirme no GitHub, copie o código e cole aqui. Não compartilhe com ninguém.'
-};
-for(const [nome,texto] of Object.entries(AJUDA)){
-  const d=document.createElement('details');
-  d.innerHTML='<summary title="Ajuda" aria-label="Ajuda">?</summary><p></p>';
-  d.lastChild.textContent=texto;
-  el(nome).closest('label').after(d);
-}
+const syncIso=()=>{el('nomeIso').disabled=!el('iso').checked};
+el('iso').addEventListener('change',syncIso);
+syncIso();
+
+logEl.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-copy]');
+  if(!b)return;
+  const texto=b.dataset.copy;
+  try{
+    if(!navigator.clipboard)throw Error();
+    await navigator.clipboard.writeText(texto);
+    b.textContent='Copiado!';
+  }catch{
+    b.textContent='Copie manualmente';
+  }
+  setTimeout(()=>{b.textContent='Copiar'},1800);
+});
 
 async function api(url,opt={}){
   const r=await fetch('https://api.github.com'+url,{...opt,headers:{
@@ -172,11 +323,11 @@ const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')
 async function publicar(tpl,full,path,editar){
   const [owner,name]=full.split('/');
   if(!criados.has(full)){
-    log(`Criando ${full}…`);
+    log(`<p>Criando repositório <b>${esc(full)}</b>…</p>`);
     await api(`/repos/${tpl}/generate`,{method:'POST',body:JSON.stringify({owner,name,private:false})});
     criados.add(full);
   }
-  log(`Gravando ${path}…`);
+  log(`<p>Gravando <code>${esc(path)}</code> em <b>${esc(full)}</b>…</p>`);
   let file;
   for(let i=0;!file;i++){
     try{file=await api(`/repos/${full}/contents/${path}`)}
@@ -191,10 +342,11 @@ f.onsubmit=async e=>{
   $('#criar').disabled=true;
   try{
     validar();
-    if(!el('token').value.trim())throw Error('Informe o token.');
+    if(!el('token').value.trim())throw Error('Informe o token de acesso do GitHub.');
     const {login}=await api('/user');
     const name=el('nome').value, full=`${login}/${name}`;
     const imagem=`ghcr.io/${full.toLowerCase()}:latest`;
+    const cmd=`sudo bootc switch ${imagem}`;
     const fullIso=el('iso').checked?`${login}/${el('nomeIso').value}`:'';
     if(fullIso===full)throw Error('Use nomes diferentes para a imagem e a ISO.');
     await publicar(TPL,full,PATH,src=>build(src,full.toLowerCase()));
@@ -206,20 +358,34 @@ f.onsubmit=async e=>{
     }
     el('token').value='';
     const u='https://github.com/'+full;
-    log(`Repositório criado: <a href="${u}" target="_blank">${full}</a>
-
-<b>Falta habilitar a escrita:</b>
-1. Abra <a href="${u}/settings/actions" target="_blank">Settings → Actions → General</a>
-2. Em "Workflow permissions", marque <b>Read and write permissions</b> e clique em Save
-3. Em <a href="${u}/actions" target="_blank">Actions</a>, abra "Build e Push da Imagem Bootc" e clique em Run workflow
-
-Após o build: <code>sudo bootc switch ${imagem}</code>`+(fullIso?`
-
-<b>ISO:</b> <a href="https://github.com/${fullIso}/actions" target="_blank">${fullIso} → Actions</a>
-Baixe o arquivo em Artifacts, na execução "Gerar ISO de instalação" (disponível por 90 dias).
-Antes de instalar, conclua o build da imagem e deixe o pacote público (Packages → Package settings → Change visibility).`:''));
+    const isoItem=fullIso?`
+<li>
+<h4>Baixe a ISO de instalação</h4>
+<p>Abra <a href="https://github.com/${esc(fullIso)}/actions" target="_blank" rel="noopener">${esc(fullIso)} → Actions</a> e baixe o arquivo em <b>Artifacts</b>, na execução <b>Gerar ISO de instalação</b> (disponível por 90 dias).</p>
+<p class="hint warn">Antes de instalar, conclua o build da imagem e deixe o pacote público em <b>Packages → Package settings → Change visibility</b>.</p>
+</li>`:'';
+    log(`
+<h3>Repositórios criados com sucesso</h3>
+<p>O repositório da imagem está em <a href="${esc(u)}" target="_blank" rel="noopener">${esc(full)}</a>. Agora siga os passos abaixo na ordem:</p>
+<ol>
+<li>
+<h4>Permita que o GitHub Actions grave a imagem</h4>
+<p>Abra <a href="${esc(u)}/settings/actions" target="_blank" rel="noopener">Settings → Actions → General</a>.</p>
+<p>Em <b>Workflow permissions</b>, marque <b>Read and write permissions</b> e clique em <b>Save</b>.</p>
+</li>
+<li>
+<h4>Rode o build da imagem</h4>
+<p>Abra <a href="${esc(u)}/actions" target="_blank" rel="noopener">Actions</a>, escolha <b>Build e Push da Imagem Bootc</b> e clique em <b>Run workflow</b>.</p>
+</li>
+<li>
+<h4>Use a imagem</h4>
+<p>Depois que o build terminar, troque o sistema para a imagem com o comando:</p>
+<div class="code-row"><code>${esc(cmd)}</code><button type="button" class="copy" data-copy="${esc(cmd)}">Copiar</button></div>
+</li>
+${isoItem}
+</ol>`,'success');
   }catch(err){
-    log('');$('#log').textContent=err.message;
+    log(`<p><b>Não foi possível concluir:</b> ${esc(err.message)}</p>`,'error');
   }
   $('#criar').disabled=false;
 };
@@ -243,7 +409,7 @@ $('#baixar').onclick=()=>{
     SECS.forEach(s=>{const t=el(s);t.value=(sec[s]||[]).join('\n');t.sync?.()});
     $('#criar').disabled=$('#baixar').disabled=false;
     log('');
-  }catch{log('Não foi possível carregar o imagem.conf do template. Recarregue a página.')}
+  }catch{log('<p><b>Não foi possível carregar o imagem.conf do template.</b> Recarregue a página para tentar novamente.</p>','error')}
 })();
 </script>
 </body>
